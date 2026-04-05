@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="_csrf" th:content="${_csrf.token}"/>
+  <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+  <title>Order Queue – Saveur Admin</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#0e1117;font-family:var(--font-body);color:#e2e8f0;min-height:100vh}
+    .layout{display:flex;min-height:100vh}
+    .sidebar{width:240px;min-height:100vh;background:#111827;border-right:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;padding:24px 16px;position:fixed;top:0;left:0;bottom:0;z-index:50}
+    .brand{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:32px;text-decoration:none}
+    .brand-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#155765,#4D2C3D);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+    .brand-name{font-family:var(--font-display);font-size:1.4rem;font-weight:600;color:#e2e8f0}
+    .brand-name span{color:#AB9353}
+    .nav-label{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.15em;color:#4b5563;padding:0 8px;margin:20px 0 6px}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#9ca3af;text-decoration:none;font-size:0.85rem;transition:all 0.2s;margin-bottom:2px}
+    .nav-item:hover{background:rgba(255,255,255,0.06);color:#e2e8f0}
+    .nav-item.active{background:rgba(21,87,101,0.2);color:#4ac8df;border:1px solid rgba(21,87,101,0.3)}
+    .nav-item .icon{font-size:1rem;width:20px;text-align:center}
+    .sidebar-divider{height:1px;background:rgba(255,255,255,0.06);margin:16px 0}
+    .signout-btn{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.2);color:#f87171;font-size:0.85rem;text-decoration:none;transition:all 0.2s}
+    .signout-btn:hover{background:rgba(220,38,38,0.2)}
+    .admin-card{margin-top:16px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:10px}
+    .admin-avatar{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#155765,#4D2C3D);display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;color:white;flex-shrink:0}
+    .admin-name{font-size:0.82rem;font-weight:600;color:#e2e8f0}
+    .admin-role{font-size:0.68rem;color:#AB9353}
+    .main{margin-left:240px;padding:32px 36px;flex:1}
+    .page-title{font-family:var(--font-display);font-size:1.9rem;font-weight:300;color:#f1f5f9;margin-bottom:4px}
+    .page-title em{color:#AB9353}
+    .page-sub{font-size:0.8rem;color:#6b7280;margin-bottom:24px}
+
+    /* FILTERS */
+    .filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px;padding:16px 20px;background:#111827;border:1px solid rgba(255,255,255,0.07);border-radius:14px}
+    .search-wrap{position:relative;flex:1;min-width:220px}
+    .search-wrap input{width:100%;padding:10px 16px 10px 38px;background:#1f2937;border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:#e2e8f0;font-family:var(--font-body);font-size:0.85rem;outline:none;transition:border 0.2s}
+    .search-wrap input:focus{border-color:#AB9353}
+    .search-wrap input::placeholder{color:#4b5563}
+    .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#6b7280;font-size:0.9rem}
+    .filter-tabs{display:flex;gap:6px;flex-wrap:wrap}
+    .ftab{padding:8px 14px;border-radius:8px;font-size:0.75rem;font-weight:500;text-decoration:none;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:#9ca3af;transition:all 0.2s}
+    .ftab:hover{background:rgba(255,255,255,0.07)}
+    .ftab.active{background:rgba(21,87,101,0.25);border-color:rgba(21,87,101,0.4);color:#4ac8df}
+    .search-btn{padding:9px 18px;border-radius:9px;background:rgba(21,87,101,0.25);border:1px solid rgba(21,87,101,0.4);color:#4ac8df;font-size:0.8rem;cursor:pointer;font-family:var(--font-body)}
+    .search-btn:hover{background:rgba(21,87,101,0.4)}
+
+    /* INFO BAR */
+    .info-bar{font-size:0.78rem;color:#6b7280;margin-bottom:12px}
+
+    /* TABLE */
+    .panel{background:#111827;border:1px solid rgba(255,255,255,0.07);border-radius:16px;overflow:hidden}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse}
+    thead th{text-align:left;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:#6b7280;padding:13px 16px;font-weight:500;border-bottom:1px solid rgba(255,255,255,0.06);background:#0e1117}
+    tbody tr{border-bottom:1px solid rgba(255,255,255,0.04);transition:background 0.15s}
+    tbody tr:hover{background:rgba(255,255,255,0.03)}
+    tbody td{padding:13px 16px;font-size:0.82rem;color:#9ca3af}
+    tbody td:first-child{color:#e2e8f0;font-weight:600}
+    .badge{padding:3px 10px;border-radius:50px;font-size:0.68rem;font-weight:600;display:inline-block}
+    .badge-pending{background:rgba(171,147,83,0.15);color:#c8af6e}
+    .badge-preparing{background:rgba(21,87,101,0.2);color:#4ac8df}
+    .badge-out_for_delivery{background:rgba(87,101,42,0.2);color:#9fba4a}
+    .badge-delivered{background:rgba(87,101,42,0.15);color:#7aaa40}
+    .badge-cancelled{background:rgba(220,38,38,0.15);color:#f87171}
+    .status-sel{background:#1f2937;border:1px solid rgba(255,255,255,0.1);border-radius:7px;color:#e2e8f0;font-size:0.75rem;padding:5px 8px;cursor:pointer;outline:none}
+    .status-sel:focus{border-color:#AB9353}
+    .empty-row td{text-align:center;padding:60px;color:#4b5563;font-size:0.9rem}
+
+    /* PAGINATION */
+    .pagination{display:flex;justify-content:center;align-items:center;gap:6px;padding:20px}
+    .pag-btn{padding:7px 14px;border-radius:8px;font-size:0.78rem;text-decoration:none;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:#9ca3af;transition:all 0.2s}
+    .pag-btn:hover{background:rgba(255,255,255,0.07);color:#e2e8f0}
+    .pag-btn.active{background:rgba(21,87,101,0.25);border-color:rgba(21,87,101,0.4);color:#4ac8df}
+    .pag-btn.disabled{opacity:0.3;pointer-events:none}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:10px;font-size:0.85rem;font-weight:500;display:none}
+    .toast.success{background:#065f46;border:1px solid #059669;color:#6ee7b7}
+    .toast.error{background:#7f1d1d;border:1px solid #dc2626;color:#fca5a5}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a href="/admin/dashboard" class="brand"><div class="brand-icon">🍽️</div><div class="brand-name">Sa<span>veur</span></div></a>
+    <div class="nav-label">Main</div>
+    <a href="/admin/dashboard" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+    <a href="/admin/orders" class="nav-item active"><span class="icon">🛒</span> Order Queue</a>
+    <a href="/admin/menu" class="nav-item"><span class="icon">🍛</span> Menu Management</a>
+    <div class="sidebar-divider"></div>
+    <a href="/admin/logout" class="signout-btn">🚪 Sign Out</a>
+    <div class="admin-card">
+      <div class="admin-avatar" th:text="${adminUser?.firstName?.substring(0,1) ?: 'A'}">A</div>
+      <div><div class="admin-name" th:text="${adminUser?.firstName + ' ' + adminUser?.lastName ?: 'Admin'}">Admin</div><div class="admin-role">Restaurant Admin</div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-title">Order <em>Queue</em></div>
+    <div class="page-sub">Search, filter, and update all customer orders in real time.</div>
+
+    <form method="get" th:action="@{/admin/orders}">
+      <div class="filters">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" name="search" th:value="${search}" placeholder="Search by customer name..."/>
+        </div>
+        <div class="filter-tabs">
+          <a th:href="@{/admin/orders(search=${search},status='ALL')}" th:classappend="${status=='ALL'?' active':''}" class="ftab">All</a>
+          <a th:href="@{/admin/orders(search=${search},status='PENDING')}" th:classappend="${status=='PENDING'?' active':''}" class="ftab">⏳ Pending</a>
+          <a th:href="@{/admin/orders(search=${search},status='PREPARING')}" th:classappend="${status=='PREPARING'?' active':''}" class="ftab">👨‍🍳 Preparing</a>
+          <a th:href="@{/admin/orders(search=${search},status='OUT_FOR_DELIVERY')}" th:classappend="${status=='OUT_FOR_DELIVERY'?' active':''}" class="ftab">🚴 On the way</a>
+          <a th:href="@{/admin/orders(search=${search},status='DELIVERED')}" th:classappend="${status=='DELIVERED'?' active':''}" class="ftab">✅ Delivered</a>
+          <a th:href="@{/admin/orders(search=${search},status='CANCELLED')}" th:classappend="${status=='CANCELLED'?' active':''}" class="ftab">❌ Cancelled</a>
+        </div>
+        <button type="submit" class="search-btn">Search</button>
+      </div>
+    </form>
+
+    <div class="info-bar" th:if="${ordersPage != null}">
+      Showing <strong th:text="${ordersPage.numberOfElements}">0</strong> of <strong th:text="${ordersPage.totalElements}">0</strong> orders
+      <span th:if="${search != null and !search.isEmpty()}"> · matching "<em th:text="${search}"></em>"</span>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Order ID</th><th>Customer</th><th>Items</th><th>Type</th><th>Amount</th><th>Time</th><th>Status</th><th>Update Status</th>
+          </tr></thead>
+          <tbody>
+            <tr th:each="order : ${ordersPage?.content}">
+              <td th:text="'#' + ${order.id}">#—</td>
+              <td th:text="${order.userName}">—</td>
+              <td th:text="${order.itemCount} + ' items'">—</td>
+              <td th:text="${order.orderType ?: 'DINE_IN'}">—</td>
+              <td th:text="'₹' + ${order.totalAmount}">—</td>
+              <td th:text="${order.timeAgo}">—</td>
+              <td><span th:class="'badge badge-' + ${order.status.name().toLowerCase()}" th:text="${order.status.name()}">—</span></td>
+              <td>
+                <select class="status-sel" th:onchange="'updateStatus(' + ${order.id} + ', this.value)'">
+                  <option th:selected="${order.status.name()=='PENDING'}" value="PENDING">Pending</option>
+                  <option th:selected="${order.status.name()=='PREPARING'}" value="PREPARING">Preparing</option>
+                  <option th:selected="${order.status.name()=='OUT_FOR_DELIVERY'}" value="OUT_FOR_DELIVERY">Out for Delivery</option>
+                  <option th:selected="${order.status.name()=='DELIVERED'}" value="DELIVERED">Delivered</option>
+                  <option th:selected="${order.status.name()=='CANCELLED'}" value="CANCELLED">Cancelled</option>
+                </select>
+              </td>
+            </tr>
+            <tr class="empty-row" th:if="${ordersPage == null or ordersPage.content.isEmpty()}">
+              <td colspan="8">📭 No orders found. Try adjusting your search or filter.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" th:if="${ordersPage != null and ordersPage.totalPages > 1}">
+        <a th:href="@{/admin/orders(search=${search},status=${status},page=${currentPage-1})}" th:classappend="${currentPage==0?' disabled':''}" class="pag-btn">← Prev</a>
+        <a th:each="i : ${#numbers.sequence(0,ordersPage.totalPages-1)}"
+           th:href="@{/admin/orders(search=${search},status=${status},page=${i})}"
+           th:text="${i+1}" th:classappend="${i==currentPage?' active':''}" class="pag-btn">1</a>
+        <a th:href="@{/admin/orders(search=${search},status=${status},page=${currentPage+1})}" th:classappend="${currentPage==ordersPage.totalPages-1?' disabled':''}" class="pag-btn">Next →</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+  function updateStatus(id, status) {
+    fetch('/admin/orders/'+id+'/status/ajax',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest',[document.querySelector('meta[name=_csrf_header]').content]:document.querySelector('meta[name=_csrf]').content},body:'status='+status})
+    .then(r=>r.json()).then(()=>showToast('Order #'+id+' updated to '+status,'success')).catch(()=>showToast('Update failed','error'));
+  }
+  function showToast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
+</script>
+</body>
+</html>

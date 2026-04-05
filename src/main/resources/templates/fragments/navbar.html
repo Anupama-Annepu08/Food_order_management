@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav class="navbar" th:fragment="navbar(active)">
+
+  <a href="/home" class="nav-brand">
+    <div class="nav-logo">🍽</div>
+    <span class="nav-brand-text">Saveur<span style="color:var(--gold)">.</span></span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="/home"   th:class="${active == 'home'}   ? 'active' : ''">Home</a></li>
+    <li><a href="/menu"   th:class="${active == 'menu'}   ? 'active' : ''">Menu</a></li>
+    <li><a href="/orders" th:class="${active == 'orders'} ? 'active' : ''">My Orders</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <!-- Cart icon -->
+    <a href="/cart" class="nav-cart-btn" title="Cart">
+      🛒
+      <span class="cart-badge" id="cart-count" style="display:none">0</span>
+    </a>
+
+    <!-- Show when logged in -->
+    <div th:if="${session.user != null}" style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:0.82rem;color:var(--text-secondary)" th:text="${session.user.firstName}">User</span>
+      <a href="/logout" class="btn btn-glass" style="padding:8px 18px;font-size:0.8rem">Logout</a>
+    </div>
+
+    <!-- Show when logged out -->
+    <div th:if="${session.user == null}" style="display:flex;gap:10px;">
+      <a href="/login"    class="btn btn-glass" style="padding:8px 18px;font-size:0.8rem">Login</a>
+      <a href="/register" class="btn btn-gold"  style="padding:8px 18px;font-size:0.8rem">Sign Up</a>
+    </div>
+  </div>
+
+</nav>
+</body>
+</html>

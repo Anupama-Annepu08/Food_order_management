@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register – Saveur</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 20px 40px;
+    }
+
+    .auth-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 960px;
+      width: 100%;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+      animation: authIn 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    }
+    @keyframes authIn {
+      from { opacity:0; transform: translateY(40px) scale(0.97); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    .auth-right {
+      background: rgba(10,5,8,0.75);
+      backdrop-filter: blur(30px);
+      padding: 52px 48px;
+      border-left: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .auth-left {
+      background: linear-gradient(160deg, rgba(87,101,42,0.5) 0%, var(--plum-dark) 50%, var(--bluebell-dark) 100%);
+      padding: 60px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(87,101,42,0.5), transparent 70%);
+      top: -40px; right: -40px;
+      border-radius: 50%;
+    }
+
+    .auth-left-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-left-body h2 {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .auth-left-body h2 em { color: var(--gold-light); }
+    .auth-left-body p {
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .perk-list { display: flex; flex-direction: column; gap: 12px; }
+    .perk-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+    .perk-item span:first-child { font-size: 1.1rem; }
+
+    .auth-right h3 {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+    .auth-sub {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+    .auth-sub a { color: var(--gold-light); text-decoration: none; }
+    .auth-sub a:hover { text-decoration: underline; }
+
+    .name-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-error {
+      background: rgba(180,60,60,0.2);
+      border: 1px solid rgba(180,60,60,0.35);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: #e07070;
+      margin-bottom: 20px;
+    }
+
+    .terms-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+    .terms-row input { margin-top: 2px; accent-color: var(--gold); flex-shrink: 0; }
+    .terms-row a { color: var(--gold-light); text-decoration: none; }
+
+    .password-strength {
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.1);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .password-strength-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.4s ease, background 0.4s ease;
+      width: 0%;
+    }
+
+    @media (max-width: 768px) {
+      .auth-split { grid-template-columns: 1fr; }
+      .auth-left { display: none; }
+      .auth-right { padding: 40px 24px; }
+      .name-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+
+<nav th:replace="~{fragments/navbar :: navbar(active='')}"></nav>
+
+<div class="page-wrapper">
+  <section class="auth-page">
+    <div class="auth-split">
+
+      <!-- LEFT -->
+      <div class="auth-left">
+        <a href="/home" class="auth-left-brand" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+          <div class="nav-logo">🍽</div>
+          <span class="nav-brand-text" style="font-family:var(--font-display);font-size:1.4rem;color:var(--off-white)">
+            Saveur<span style="color:var(--gold)">.</span>
+          </span>
+        </a>
+
+        <div class="auth-left-body">
+          <h2>Join <em>Saveur</em><br>today</h2>
+          <p>Create your account and start enjoying a curated food ordering experience with real-time tracking.</p>
+          <div class="perk-list">
+            <div class="perk-item">
+              <span>🛒</span> Place orders in seconds
+            </div>
+            <div class="perk-item">
+              <span>📍</span> Live order tracking
+            </div>
+            <div class="perk-item">
+              <span>📋</span> Full order history
+            </div>
+            <div class="perk-item">
+              <span>⭐</span> Rate and review your meals
+            </div>
+          </div>
+        </div>
+
+        <p style="font-size:0.75rem;color:var(--text-secondary)">Already have an account? <a href="/login" style="color:var(--gold-light)">Sign in →</a></p>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="auth-right">
+        <h3>Create Account</h3>
+        <p class="auth-sub">
+          Already registered? <a href="/login">Sign in →</a>
+        </p>
+
+        <div class="form-error" th:if="${error}" th:text="'⚠ ' + ${error}"></div>
+
+        <form action="/register" method="post">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+
+          <div class="name-row">
+            <div class="input-group">
+              <label for="firstName">First Name</label>
+              <input id="firstName" name="firstName" type="text"
+                     class="input-field" placeholder="John" required/>
+            </div>
+            <div class="input-group">
+              <label for="lastName">Last Name</label>
+              <input id="lastName" name="lastName" type="text"
+                     class="input-field" placeholder="Doe" required/>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="email">Email Address</label>
+            <input id="email" name="email" type="email"
+                   class="input-field input-with-icon"
+                   placeholder="you@example.com" required/>
+            <span class="input-icon">✉</span>
+          </div>
+
+          <div class="input-group">
+            <label for="phone">Phone Number</label>
+            <input id="phone" name="phone" type="tel"
+                   class="input-field input-with-icon"
+                   placeholder="+91 98765 43210"/>
+            <span class="input-icon">📞</span>
+          </div>
+
+          <div class="input-group">
+            <label for="regPassword">Password</label>
+            <input id="regPassword" name="password" type="password"
+                   class="input-field input-with-icon"
+                   placeholder="Min. 8 characters" required
+                   oninput="checkStrength(this.value)"/>
+            <span class="input-icon" onclick="togglePassword('regPassword')" style="cursor:pointer">👁</span>
+            <div class="password-strength">
+              <div class="password-strength-bar" id="strength-bar"></div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input id="confirmPassword" name="confirmPassword" type="password"
+                   class="input-field" placeholder="Repeat password" required/>
+          </div>
+
+          <div class="terms-row">
+            <input type="checkbox" id="terms" required/>
+            <label for="terms">
+              I agree to the <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center;padding:15px">
+            Create Account →
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+<script>
+  function togglePassword(id) {
+    const f = document.getElementById(id);
+    f.type = f.type === 'password' ? 'text' : 'password';
+  }
+
+  function checkStrength(val) {
+    const bar = document.getElementById('strength-bar');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const pcts = ['0%','25%','50%','75%','100%'];
+    const cols  = ['','#e07070','#d4a030','var(--gold)','var(--olive-light)'];
+    bar.style.width      = pcts[score];
+    bar.style.background = cols[score];
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – Saveur</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 20px 40px;
+      position: relative;
+    }
+
+    .auth-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 960px;
+      width: 100%;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+      backdrop-filter: blur(2px);
+      animation: authIn 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    }
+    @keyframes authIn {
+      from { opacity:0; transform: translateY(40px) scale(0.97); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    /* ── LEFT PANEL ── */
+    .auth-left {
+      background: linear-gradient(160deg, var(--bluebell-dark) 0%, var(--plum-dark) 50%, rgba(87,101,42,0.3) 100%);
+      padding: 60px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(21,87,101,0.5), transparent 70%);
+      bottom: -60px; right: -60px;
+      border-radius: 50%;
+    }
+    .auth-left::after {
+      content: '';
+      position: absolute;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(171,147,83,0.3), transparent 70%);
+      top: -40px; left: -40px;
+      border-radius: 50%;
+    }
+
+    .auth-left-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .auth-left-brand .nav-brand-text { font-size: 1.4rem; }
+
+    .auth-left-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-left-body h2 {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      color: var(--off-white);
+    }
+    .auth-left-body h2 em { color: var(--gold-light); }
+    .auth-left-body p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+    }
+
+    .auth-features {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .auth-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+    .auth-feature-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* Floating food card on left */
+    .auth-food-float {
+      position: absolute;
+      bottom: 80px;
+      right: -10px;
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 14px 18px;
+      width: 180px;
+      animation: floatCard 5s ease-in-out infinite;
+      z-index: 2;
+    }
+    .auth-food-float .food-emoji { font-size: 2rem; }
+    .auth-food-float p { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; }
+    .auth-food-float strong { font-size: 0.85rem; color: var(--gold-light); }
+
+    /* ── RIGHT PANEL ── */
+    .auth-right {
+      background: rgba(10,5,8,0.7);
+      backdrop-filter: blur(30px);
+      padding: 60px 48px;
+      border-left: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .auth-right h3 {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 400;
+      margin-bottom: 6px;
+      color: var(--off-white);
+    }
+    .auth-right .auth-sub {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 36px;
+    }
+    .auth-right .auth-sub a { color: var(--gold-light); text-decoration: none; }
+    .auth-right .auth-sub a:hover { text-decoration: underline; }
+
+    .auth-form {}
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.1);
+    }
+    .auth-divider span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .form-error {
+      background: rgba(180,60,60,0.2);
+      border: 1px solid rgba(180,60,60,0.35);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      color: #e07070;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .forgot-link {
+      display: block;
+      text-align: right;
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      text-decoration: none;
+      margin-top: -12px;
+      margin-bottom: 24px;
+      transition: var(--transition-fast);
+    }
+    .forgot-link:hover { color: var(--gold); }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .remember-row input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
+
+    @media (max-width: 768px) {
+      .auth-split { grid-template-columns: 1fr; }
+      .auth-left { display: none; }
+      .auth-right { padding: 40px 28px; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+
+<nav th:replace="~{fragments/navbar :: navbar(active='')}"></nav>
+
+<div class="page-wrapper">
+  <section class="auth-page">
+    <div class="auth-split">
+
+      <!-- LEFT -->
+      <div class="auth-left">
+        <a href="/home" class="auth-left-brand">
+          <div class="nav-logo">🍽</div>
+          <span class="nav-brand-text">Saveur<span style="color:var(--gold)">.</span></span>
+        </a>
+
+        <div class="auth-left-body">
+          <h2>Welcome<br><em>back</em> to<br>Saveur</h2>
+          <p>Your favourite meals are just a few clicks away. Sign in to pick up where you left off.</p>
+          <div class="auth-features">
+            <div class="auth-feature-item">
+              <div class="auth-feature-dot"></div>
+              Track your orders in real-time
+            </div>
+            <div class="auth-feature-item">
+              <div class="auth-feature-dot" style="background:var(--bluebell-light)"></div>
+              Browse 500+ curated menu items
+            </div>
+            <div class="auth-feature-item">
+              <div class="auth-feature-dot" style="background:var(--olive-light)"></div>
+              Manage your order history
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-food-float">
+          <div class="food-emoji">🍜</div>
+          <strong>Ramen Bowl</strong>
+          <p>Trending · ₹320</p>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="auth-right">
+        <h3>Sign In</h3>
+        <p class="auth-sub">
+          Don't have an account? <a href="/register">Create one →</a>
+        </p>
+
+        <!-- Error message (Thymeleaf conditional) -->
+        <div class="form-error" th:if="${error}" th:text="'⚠ ' + ${error}"></div>
+
+        <form class="auth-form" action="/login" method="post">
+          <!-- CSRF (Spring Security) -->
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+
+          <div class="input-group">
+            <label for="username">Email Address</label>
+            <input id="username" name="username" type="email"
+                   class="input-field input-with-icon"
+                   placeholder="you@example.com" required autocomplete="email"/>
+            <span class="input-icon">✉</span>
+          </div>
+
+          <div class="input-group">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password"
+                   class="input-field input-with-icon"
+                   placeholder="Your password" required autocomplete="current-password"/>
+            <span class="input-icon toggle-pass" onclick="togglePassword('password')" style="cursor:pointer">👁</span>
+          </div>
+
+          <a href="/forgot-password" class="forgot-link">Forgot password?</a>
+
+          <label class="remember-row">
+            <input type="checkbox" name="remember-me"/>
+            Remember me for 30 days
+          </label>
+
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center;padding:15px">
+            Sign In →
+          </button>
+
+          <div class="auth-divider"><span>or continue with</span></div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <button type="button" class="btn btn-glass" style="justify-content:center;padding:12px">
+              🌐 Google
+            </button>
+            <button type="button" class="btn btn-glass" style="justify-content:center;padding:12px">
+              📘 Facebook
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+<script>
+  function togglePassword(id) {
+    const f = document.getElementById(id);
+    f.type = f.type === 'password' ? 'text' : 'password';
+  }
+</script>
+</body>
+</html>

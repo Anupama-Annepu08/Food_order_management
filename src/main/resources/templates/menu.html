@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Menu – Saveur</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    .menu-page { padding:40px 60px 80px; }
+    .menu-hero { text-align:center; padding:40px 20px 50px; }
+    .menu-hero h1 { font-family:var(--font-display); font-size:clamp(2.5rem,5vw,4rem); font-weight:300; margin-bottom:12px; }
+    .menu-hero h1 em { color:var(--gold-light); }
+    .menu-hero p { color:var(--text-secondary); font-size:1rem; }
+    .menu-controls { display:flex; gap:16px; align-items:center; margin-bottom:36px; flex-wrap:wrap; }
+    .search-wrap { position:relative; flex:1; min-width:240px; }
+    .search-wrap input { width:100%; padding:13px 20px 13px 46px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:50px; color:var(--text-primary); font-family:var(--font-body); font-size:0.9rem; outline:none; transition:var(--transition); }
+    .search-wrap input:focus { border-color:var(--gold); background:rgba(171,147,83,0.08); }
+    .search-icon { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--text-secondary); pointer-events:none; }
+    .cat-tabs { display:flex; gap:10px; flex-wrap:wrap; }
+    .cat-tab { padding:9px 20px; border-radius:50px; font-size:0.82rem; font-weight:500; cursor:pointer; border:1.5px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.05); color:var(--text-secondary); transition:var(--transition-fast); }
+    .cat-tab:hover { background:rgba(255,255,255,0.1); color:var(--text-primary); }
+    .cat-tab.active { background:linear-gradient(135deg,var(--gold),var(--gold-dark)); border-color:transparent; color:var(--plum-dark); font-weight:600; }
+    .food-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:24px; }
+    .food-card { background:var(--glass-bg); backdrop-filter:blur(20px); border:1px solid var(--glass-border); border-radius:20px; overflow:hidden; transition:var(--transition); animation:cardIn 0.5s ease both; }
+    .food-card:hover { transform:translateY(-8px); border-color:rgba(171,147,83,0.35); box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+    @keyframes cardIn { from{opacity:0;transform:scale(0.95) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+    .food-card-img { height:160px; display:flex; align-items:center; justify-content:center; font-size:5rem; position:relative; }
+    .cat-main { background:linear-gradient(135deg,rgba(21,87,101,0.3),rgba(21,87,101,0.1)); }
+    .cat-app  { background:linear-gradient(135deg,rgba(171,147,83,0.3),rgba(171,147,83,0.1)); }
+    .cat-bev  { background:linear-gradient(135deg,rgba(87,101,42,0.3),rgba(87,101,42,0.1)); }
+    .cat-des  { background:linear-gradient(135deg,rgba(77,44,61,0.3),rgba(77,44,61,0.15)); }
+    .veg-dot { position:absolute; top:10px; left:10px; width:22px; height:22px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:0.55rem; font-weight:700; }
+    .veg-dot.veg    { background:rgba(87,101,42,0.6); border:1px solid var(--olive); color:#9fba4a; }
+    .veg-dot.nonveg { background:rgba(160,50,50,0.5); border:1px solid #c06060; color:#e07070; }
+    .food-card-body { padding:18px; }
+    .food-card-cat  { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--gold-light); margin-bottom:6px; }
+    .food-card-name { font-family:var(--font-display); font-size:1.15rem; font-weight:500; color:var(--off-white); margin-bottom:6px; }
+    .food-rating    { font-size:0.72rem; color:var(--gold-light); margin-bottom:8px; }
+    .food-card-desc { font-size:0.78rem; line-height:1.5; color:var(--text-secondary); margin-bottom:14px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .food-card-footer { display:flex; align-items:center; justify-content:space-between; }
+    .food-price { font-family:var(--font-display); font-size:1.3rem; font-weight:600; color:var(--gold-light); }
+    .food-meta  { font-size:0.72rem; color:var(--text-secondary); margin-top:2px; }
+    .add-btn { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--gold),var(--gold-dark)); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1.4rem; font-weight:700; color:var(--plum-dark); transition:var(--transition-fast); }
+    .add-btn:hover { transform:scale(1.15); box-shadow:0 4px 16px rgba(171,147,83,0.5); }
+    .cart-float { position:fixed; bottom:30px; right:30px; z-index:200; background:linear-gradient(135deg,var(--gold),var(--gold-dark)); border-radius:50px; padding:14px 24px; display:none; align-items:center; gap:10px; text-decoration:none; color:var(--plum-dark); font-weight:700; font-size:0.9rem; box-shadow:0 8px 32px rgba(171,147,83,0.4); transition:var(--transition); }
+    .cart-float:hover { transform:translateY(-4px); }
+    .cart-float-count { background:var(--plum-dark); color:var(--gold-light); border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:0.75rem; }
+    @media(max-width:768px){ .menu-page{ padding:20px 20px 80px; } }
+  </style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+
+<nav th:replace="~{fragments/navbar :: navbar(active='menu')}"></nav>
+
+<div class="page-wrapper">
+  <div class="menu-page">
+
+    <div class="menu-hero">
+      <div class="section-label">Our Menu</div>
+      <h1>Crafted with <em>passion</em></h1>
+      <p>Explore fresh, handpicked dishes prepared to order.</p>
+    </div>
+
+    <div class="menu-controls">
+      <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="searchInput" placeholder="Search dishes..."/>
+      </div>
+      <div class="cat-tabs">
+        <button class="cat-tab active" data-cat="all">All</button>
+        <button class="cat-tab" data-cat="main">Main Course</button>
+        <button class="cat-tab" data-cat="app">Appetizers</button>
+        <button class="cat-tab" data-cat="bev">Beverages</button>
+        <button class="cat-tab" data-cat="des">Desserts</button>
+      </div>
+    </div>
+
+    <div class="food-grid" id="foodGrid">
+      <div th:each="item, stat : ${menuItems}"
+           class="food-card"
+           th:data-cat="${item.category}"
+           th:data-name="${#strings.toLowerCase(item.name)}"
+           th:data-id="${item.id}"
+           th:data-price="${item.price}"
+           th:data-category="${item.category}"
+           th:data-itemname="${item.name}"
+           th:style="'animation-delay:' + ${stat.index * 0.06} + 's'">
+
+        <div class="food-card-img" th:classappend="${'cat-' + item.categoryClass}">
+          <span th:text="${item.emoji}">&#127869;</span>
+          <div th:class="${item.veg ? 'veg-dot veg' : 'veg-dot nonveg'}"
+               th:text="${item.veg ? 'VEG' : 'NON'}">VEG</div>
+        </div>
+
+        <div class="food-card-body">
+          <div class="food-card-cat"  th:text="${item.categoryLabel}">Category</div>
+          <div class="food-card-name" th:text="${item.name}">Name</div>
+          <div class="food-rating">
+            &#9733;&#9733;&#9733;&#9733;&#9734;
+            <span style="color:var(--text-secondary)"
+                  th:text="' ' + ${item.rating} + ' (' + ${item.reviews} + ' reviews)'"></span>
+          </div>
+          <div class="food-card-desc" th:text="${item.description}">Description</div>
+          <div class="food-card-footer">
+            <div>
+              <div class="food-price">&#8377;<span th:text="${item.price}">0</span></div>
+              <div class="food-meta"  th:text="${item.prepTime} + ' min'">20 min</div>
+            </div>
+            <button class="add-btn add-to-cart-btn" title="Add to cart">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<a href="/cart" class="cart-float" id="cartFloat">
+  Cart
+  <span class="cart-float-count" id="cartFloatCount">0</span>
+</a>
+
+<script th:src="@{/js/main.js}"></script>
+<script>
+  document.querySelectorAll('.add-to-cart-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var card     = this.closest('.food-card');
+      var id       = parseInt(card.dataset.id);
+      var name     = card.dataset.itemname;
+      var price    = parseFloat(card.dataset.price);
+      var category = card.dataset.category;
+      var cart     = JSON.parse(localStorage.getItem('foodorder_cart') || '[]');
+      var existing = cart.find(function(i){ return i.id === id; });
+      if (existing) { existing.qty = (existing.qty || 1) + 1; }
+      else { cart.push({ id:id, name:name, price:price, category:category, qty:1 }); }
+      localStorage.setItem('foodorder_cart', JSON.stringify(cart));
+      updateCartBadge();
+      updateFloatingCart();
+      showToast(name + ' added to cart!', 'success');
+    });
+  });
+
+  function updateFloatingCart() {
+    var cart  = JSON.parse(localStorage.getItem('foodorder_cart') || '[]');
+    var total = cart.reduce(function(s,i){ return s+(i.qty||1); }, 0);
+    var btn   = document.getElementById('cartFloat');
+    var count = document.getElementById('cartFloatCount');
+    btn.style.display = total > 0 ? 'flex' : 'none';
+    count.textContent = total;
+  }
+
+  document.querySelectorAll('.cat-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.cat-tab').forEach(function(t){ t.classList.remove('active'); });
+      this.classList.add('active');
+      filterCards();
+    });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', filterCards);
+
+  function filterCards() {
+    var cat = document.querySelector('.cat-tab.active').dataset.cat;
+    var q   = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('.food-card').forEach(function(card) {
+      var catOk  = cat === 'all' || card.dataset.cat === cat;
+      var nameOk = !q || (card.dataset.name || '').includes(q);
+      card.style.display = (catOk && nameOk) ? '' : 'none';
+    });
+  }
+
+  updateFloatingCart();
+</script>
+</body>
+</html>

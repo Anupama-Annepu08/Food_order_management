@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Error – Saveur</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    .error-page { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:40px 20px; }
+    .error-card { max-width:480px; width:100%; text-align:center; padding:52px 40px; background:rgba(0,0,0,0.3); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,0.1); border-radius:28px; animation:errIn 0.6s ease both; }
+    @keyframes errIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .err-icon { font-size:4rem; margin-bottom:20px; }
+    .err-title { font-family:var(--font-display); font-size:2rem; font-weight:300; margin-bottom:10px; }
+    .err-title em { color:#e07070; }
+    .err-msg { font-size:0.9rem; color:var(--text-secondary); margin-bottom:32px; line-height:1.7; }
+    .err-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .btn-home { padding:12px 28px; border-radius:12px; background:linear-gradient(135deg,var(--bluebell),var(--bluebell-dark)); color:white; text-decoration:none; font-size:0.9rem; font-weight:600; }
+    .btn-back { padding:12px 24px; border-radius:12px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); color:var(--text-secondary); text-decoration:none; font-size:0.9rem; cursor:pointer; }
+  </style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="error-page">
+  <div class="error-card">
+    <div class="err-icon">⚠️</div>
+    <h1 class="err-title"><em th:text="${errorTitle ?: 'Oops!'}">Error</em></h1>
+    <p class="err-msg" th:text="${errorMessage ?: 'Something went wrong. Please try again.'}">Error</p>
+    <div class="err-actions">
+      <a href="/" class="btn-home">Go Home</a>
+      <a href="javascript:history.back()" class="btn-back">← Go Back</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

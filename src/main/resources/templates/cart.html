@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cart – Saveur</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    .cart-page { padding:40px 60px 80px; max-width:1100px; margin:0 auto; }
+    .cart-layout { display:grid; grid-template-columns:1fr 380px; gap:32px; margin-top:40px; }
+
+    .cart-item { display:flex; align-items:center; gap:18px; padding:18px; border-radius:16px; margin-bottom:14px; transition:var(--transition); }
+    .cart-item:hover { border-color:rgba(171,147,83,0.25); }
+    .cart-emoji { width:64px; height:64px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:2.2rem; background:rgba(255,255,255,0.05); flex-shrink:0; }
+    .cart-info { flex:1; }
+    .cart-name { font-family:var(--font-display); font-size:1.05rem; font-weight:500; color:var(--off-white); margin-bottom:4px; }
+    .cart-cat  { font-size:0.72rem; color:var(--gold-light); text-transform:uppercase; letter-spacing:0.08em; }
+    .cart-controls { display:flex; align-items:center; gap:12px; }
+    .qty-btn { width:32px; height:32px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.07); color:var(--text-primary); font-size:1.1rem; cursor:pointer; transition:var(--transition-fast); display:flex; align-items:center; justify-content:center; }
+    .qty-btn:hover { background:rgba(171,147,83,0.25); border-color:var(--gold); }
+    .qty-val { font-family:var(--font-display); font-size:1.1rem; min-width:24px; text-align:center; }
+    .cart-price { font-family:var(--font-display); font-size:1.2rem; font-weight:600; color:var(--gold-light); min-width:70px; text-align:right; }
+    .remove-btn { width:32px; height:32px; border-radius:8px; border:none; background:rgba(180,60,60,0.15); color:#e07070; cursor:pointer; transition:var(--transition-fast); display:flex; align-items:center; justify-content:center; font-size:1rem; }
+    .remove-btn:hover { background:rgba(180,60,60,0.35); transform:scale(1.1); }
+
+    .empty-cart { text-align:center; padding:80px 20px; }
+    .empty-cart .ec-icon { font-size:5rem; opacity:0.4; margin-bottom:20px; }
+    .empty-cart h3 { font-family:var(--font-display); font-size:1.8rem; color:var(--text-secondary); margin-bottom:12px; }
+    .empty-cart p  { color:var(--text-secondary); margin-bottom:28px; }
+
+    .order-summary { padding:28px; position:sticky; top:90px; }
+    .order-summary h3 { font-family:var(--font-display); font-size:1.4rem; margin-bottom:24px; padding-bottom:16px; border-bottom:1px solid rgba(255,255,255,0.1); }
+    .sum-row { display:flex; justify-content:space-between; margin-bottom:14px; font-size:0.875rem; }
+    .sum-row .lbl { color:var(--text-secondary); }
+    .sum-row .val { color:var(--text-primary); font-weight:500; }
+    .sum-row.total { padding-top:14px; border-top:1px solid rgba(255,255,255,0.1); margin-top:6px; }
+    .sum-row.total .lbl { color:var(--off-white); font-weight:600; font-size:1rem; }
+    .sum-row.total .val { font-family:var(--font-display); font-size:1.5rem; color:var(--gold-light); }
+
+    .del-opts { display:flex; gap:10px; margin-bottom:20px; }
+    .del-opt { flex:1; padding:12px; border-radius:12px; border:1.5px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.04); text-align:center; cursor:pointer; transition:var(--transition-fast); font-size:0.8rem; color:var(--text-secondary); }
+    .del-opt:hover { background:rgba(255,255,255,0.08); }
+    .del-opt.selected { border-color:var(--gold); background:rgba(171,147,83,0.12); color:var(--gold-light); }
+    .del-opt .di { font-size:1.3rem; margin-bottom:4px; }
+
+    .promo-row { display:flex; gap:10px; margin:20px 0; }
+    .promo-row input { flex:1; padding:11px 16px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:10px; color:var(--text-primary); font-family:var(--font-body); font-size:0.85rem; outline:none; }
+    .promo-row input:focus { border-color:var(--gold); }
+    .promo-row button { padding:11px 18px; border-radius:10px; border:1px solid var(--gold); background:rgba(171,147,83,0.15); color:var(--gold-light); font-family:var(--font-body); font-size:0.82rem; cursor:pointer; transition:var(--transition-fast); }
+    .promo-row button:hover { background:rgba(171,147,83,0.3); }
+
+    @media(max-width:900px){ .cart-layout{ grid-template-columns:1fr; } .cart-page{ padding:20px 20px 60px; } }
+  </style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+
+<nav th:replace="~{fragments/navbar :: navbar(active='')}"></nav>
+
+<div class="page-wrapper">
+  <div class="cart-page">
+    <div class="section-label">Your Order</div>
+    <h1 class="section-title">Review your <em>cart</em></h1>
+    <div class="divider"></div>
+
+    <div class="cart-layout">
+
+      <!-- LEFT: ITEMS -->
+      <div>
+        <h2 style="font-family:var(--font-display);font-size:1.8rem;font-weight:400;margin-bottom:24px">
+          Items <span id="item-count" style="font-size:0.9rem;color:var(--text-secondary)"></span>
+        </h2>
+
+        <div id="cart-items-container"></div>
+
+        <div class="empty-cart" id="empty-cart" style="display:none">
+          <div class="ec-icon">🛒</div>
+          <h3>Your cart is empty</h3>
+          <p>Looks like you haven't added anything yet.</p>
+          <a href="/menu" class="btn btn-gold">Browse Menu →</a>
+        </div>
+      </div>
+
+      <!-- RIGHT: SUMMARY -->
+      <div class="glass order-summary">
+        <h3>Order Summary</h3>
+
+        <div class="del-opts">
+          <div class="del-opt selected" id="opt-dine"     onclick="selectDel('dine')"><div class="di">🪑</div>Dine In</div>
+          <div class="del-opt"          id="opt-takeaway" onclick="selectDel('takeaway')"><div class="di">🥡</div>Takeaway</div>
+          <div class="del-opt"          id="opt-delivery" onclick="selectDel('delivery')"><div class="di">🚴</div>Delivery</div>
+        </div>
+
+        <div class="sum-row"><span class="lbl">Subtotal</span><span class="val" id="s-sub">₹0</span></div>
+        <div class="sum-row" id="del-fee-row" style="display:none"><span class="lbl">Delivery Fee</span><span class="val">₹40</span></div>
+        <div class="sum-row"><span class="lbl">GST (5%)</span><span class="val" id="s-gst">₹0</span></div>
+        <div class="sum-row"><span class="lbl">Discount</span><span class="val" style="color:#9fba4a" id="s-disc">–₹0</span></div>
+
+        <div class="promo-row">
+          <input type="text" id="promoInput" placeholder="Promo code (SAVEUR10)"/>
+          <button onclick="applyPromo()">Apply</button>
+        </div>
+
+        <div class="sum-row total">
+          <span class="lbl">Total</span>
+          <span class="val" id="s-total">₹0</span>
+        </div>
+
+        <form action="/place-order" method="post" id="orderForm" style="margin-top:20px">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+          <input type="hidden" id="f-cart"  name="cartData"/>
+          <input type="hidden" id="f-type"  name="orderType" value="dine"/>
+
+
+          <div class="input-group" style="margin-bottom:16px">
+            <label style="font-size:0.75rem;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold-light);margin-bottom:8px;display:block">Special Instructions</label>
+            <input type="text" name="notes" class="input-field" placeholder="Allergies, preferences..."/>
+          </div>
+
+          <button type="button" onclick="submitOrder()"
+                  class="btn btn-gold" style="width:100%;justify-content:center;padding:15px;font-size:1rem"
+                  id="place-btn">
+            Place Order →
+          </button>
+        </form>
+
+        <p style="text-align:center;font-size:0.72rem;color:var(--text-secondary);margin-top:16px">
+          🔒 Secure · Pay at counter or on delivery
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+<script>
+  const EMOJIS = { main:'🍛', app:'🥗', bev:'☕', des:'🍫' };
+  let deliveryType = 'dine';
+  let discountPct  = 0;
+
+  function selectDel(type) {
+    deliveryType = type;
+    ['dine','takeaway','delivery'].forEach(t => {
+      document.getElementById('opt-' + t).classList.toggle('selected', t === type);
+    });
+    document.getElementById('del-fee-row').style.display = type === 'delivery' ? '' : 'none';
+    document.getElementById('f-type').value = type;
+    recalc();
+  }
+
+  function renderCart() {
+    const cart = JSON.parse(localStorage.getItem('foodorder_cart') || '[]');
+    const container = document.getElementById('cart-items-container');
+    container.innerHTML = '';
+
+    if (!cart.length) {
+      document.getElementById('empty-cart').style.display = '';
+      document.getElementById('place-btn').disabled = true;
+      document.getElementById('item-count').textContent = '';
+      recalc();
+      return;
+    }
+
+    document.getElementById('empty-cart').style.display = 'none';
+    document.getElementById('place-btn').disabled = false;
+    document.getElementById('item-count').textContent = '(' + cart.reduce((s,i)=>s+(i.qty||1),0) + ' items)';
+
+    cart.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'glass cart-item';
+      div.id = 'ci-' + item.id;
+      div.innerHTML = `
+        <div class="cart-emoji">${EMOJIS[item.category] || '🍽'}</div>
+        <div class="cart-info">
+          <div class="cart-name">${item.name}</div>
+          <div class="cart-cat">${item.category || 'Food'}</div>
+        </div>
+        <div class="cart-controls">
+          <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+          <span class="qty-val" id="q-${item.id}">${item.qty||1}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+        </div>
+        <div class="cart-price" id="p-${item.id}">₹${item.price*(item.qty||1)}</div>
+        <button class="remove-btn" onclick="removeItem(${item.id})">✕</button>`;
+      container.appendChild(div);
+    });
+    recalc();
+  }
+
+  function changeQty(id, delta) {
+    const cart = JSON.parse(localStorage.getItem('foodorder_cart') || '[]');
+    const item = cart.find(i => i.id === id);
+    if (!item) return;
+    item.qty = Math.max(1, (item.qty||1) + delta);
+    localStorage.setItem('foodorder_cart', JSON.stringify(cart));
+    document.getElementById('q-' + id).textContent = item.qty;
+    document.getElementById('p-' + id).textContent = '₹' + (item.price * item.qty);
+    updateCartBadge();
+    recalc();
+  }
+
+  function removeItem(id) {
+    const el = document.getElementById('ci-' + id);
+    if (el) { el.style.opacity='0'; el.style.transform='translateX(20px)'; el.style.transition='all 0.3s'; }
+    setTimeout(() => {
+      let cart = JSON.parse(localStorage.getItem('foodorder_cart') || '[]');
+      cart = cart.filter(i => i.id !== id);
+      localStorage.setItem('foodorder_cart', JSON.stringify(cart));
+      updateCartBadge();
+      renderCart();
+    }, 300);
+  }
+
+  function recalc() {
+    const cart  = JSON.parse(localStorage.getItem('foodorder_cart') || '[]');
+    const sub   = cart.reduce((s,i) => s + i.price*(i.qty||1), 0);
+    const del   = deliveryType === 'delivery' ? 40 : 0;
+    const gst   = Math.round(sub * 0.05);
+    const disc  = Math.round(sub * discountPct / 100);
+    const total = sub + del + gst - disc;
+    document.getElementById('s-sub').textContent   = '₹' + sub;
+    document.getElementById('s-gst').textContent   = '₹' + gst;
+    document.getElementById('s-disc').textContent  = '–₹' + disc;
+    document.getElementById('s-total').textContent = '₹' + total;
+    document.getElementById('f-cart').value        = JSON.stringify(cart);
+  }
+
+  function applyPromo() {
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    if      (code === 'SAVEUR10') { discountPct = 10; showToast('10% discount applied!','success'); }
+    else if (code === 'WELCOME')  { discountPct = 15; showToast('15% welcome discount!','success'); }
+    else if (code === 'SAVE50') { discountpct = 50; showToast('50% discount applied!','success'); }
+    else { showToast('Invalid promo code','error'); discountPct = 0; }
+    recalc();
+  }
+
+  function submitOrder() {
+    const cart = JSON.parse(localStorage.getItem('foodorder_cart') || '[]');
+    if (!cart.length) { showToast('Your cart is empty!','error'); return; }
+    recalc();
+    // Check if logged in by trying to submit — server will redirect to login if not
+    localStorage.removeItem('foodorder_cart');
+    document.getElementById('orderForm').submit();
+  }
+
+  renderCart();
+</script>
+</body>
+</html>
